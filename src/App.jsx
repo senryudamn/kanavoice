@@ -2,6 +2,7 @@
 import CHAR_BANK from './data/japaneseChars.json';
 import { SPEAKING_PHRASES } from './data/speakingPhrases';
 import SupportBanner from './components/SupportBanner';
+import SplashLoader from './components/SplashLoader';
 import {
   clearAllProgress,
   countMasteredChars,
@@ -14,7 +15,8 @@ import {
   recordPhrasePractice,
 } from './utils/progressStore';
 
-const AirWritingDojo = lazy(() => import('./components/AirWritingDojo'));
+const loadAirWritingDojo = () => import('./components/AirWritingDojo');
+const AirWritingDojo = lazy(loadAirWritingDojo);
 const NotebookScanner = lazy(() => import('./components/NotebookScanner'));
 const SpeakingStudio = lazy(() => import('./components/SpeakingStudio'));
 const SpeakAndWriteChallenge = lazy(() => import('./components/SpeakAndWriteChallenge'));
@@ -30,6 +32,7 @@ const ALL_PHRASES = [...SPEAKING_PHRASES.en, ...SPEAKING_PHRASES.ja];
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('writing');
+  const [showSplash, setShowSplash] = useState(true);
   const [progress, setProgress] = useState(() => loadProgress());
   const [backupNotice, setBackupNotice] = useState(null);
   const [handedness, setHandedness] = useState(() => {
@@ -41,6 +44,11 @@ export default function App() {
   });
 
   const restoreInputRef = useRef(null);
+
+  // Preload tab awal selama animasi pembuka berjalan agar tidak muncul teks memuat
+  useEffect(() => {
+    loadAirWritingDojo();
+  }, []);
 
   useEffect(() => {
     try {
@@ -104,6 +112,8 @@ export default function App() {
 
   return (
     <div className="root-wrapper">
+      {showSplash && <SplashLoader onDone={() => setShowSplash(false)} />}
+
       <nav className="top-nav">
         <div className="brand-block">
           <span className="hanko-seal" aria-hidden="true">
